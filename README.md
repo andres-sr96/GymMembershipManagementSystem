@@ -1,1096 +1,551 @@
-\# Gym Membership Management System
+# Gym Membership Management System
 
+A multi-project gym management application developed using **C#, ASP.NET Core MVC, Entity Framework Core, SQL Server, Web API, MSTest, and SSRS**.
 
+The system manages gym members, membership plans, trainers, fitness classes, and bookings. It was developed in five modules, each introducing a different part of the application.
 
-\## Project Overview
+---
 
+## Table of Contents
 
+1. [Project Overview](#1-project-overview)
+2. [Module 1 - ASP.NET Core MVC and Database](#2-module-1---aspnet-core-mvc-and-database)
+3. [Module 2 - ASP.NET Core Web API](#3-module-2---aspnet-core-web-api)
+4. [Module 3 - C# Console Application](#4-module-3---c-console-application)
+5. [Module 4 - Automated Testing](#5-module-4---automated-testing)
+6. [Module 5 - SQL Server Reporting Services](#6-module-5---sql-server-reporting-services)
+7. [Technologies Used](#7-technologies-used)
+8. [Project Structure](#8-project-structure)
+9. [Installation and Setup](#9-installation-and-setup)
+10. [Database Information](#10-database-information)
 
-The \*\*Gym Membership Management System\*\* is a C# application developed using ASP.NET Core MVC, Entity Framework Core, SQL Server, and ASP.NET Core Web API.
+---
 
+# 1. Project Overview
 
+The Gym Membership Management System is designed to simplify the management of gym operations.
 
-The purpose of this project is to manage gym operations, including members, membership plans, trainers, fitness classes, and bookings.
+The application provides functionality to:
 
+- Register and manage gym members.
+- Manage membership plans and prices.
+- Manage trainers.
+- Manage fitness classes.
+- Create and manage class bookings.
+- Retrieve and modify member information through a REST API.
+- Test application functionality using automated tests.
+- Generate reports about memberships and bookings.
 
+The solution contains four main software projects and a collection of SSRS reports.
 
-The solution is divided into five development modules:
+---
 
+# 2. Module 1 - ASP.NET Core MVC and Database
 
+## Objective
 
-1\. ASP.NET Core MVC application and database.
+The first module establishes the main web application and its database.
 
-2\. RESTful Web API.
+The application follows the Model-View-Controller (MVC) architecture.
 
-3\. C# console application.
+### Models
 
-4\. Automated testing with MSTest.
+Five main models represent the gym's database entities.
 
-5\. Reporting with SQL Server Reporting Services (SSRS).
-
-
-
-\---
-
-
-
-\# 1. ASP.NET Core MVC and Database
-
-
-
-\## Objective
-
-
-
-The first module establishes the main web application and its database. It allows users to manage gym information through a web interface.
-
-
-
-\### Technologies
-
-\- ASP.NET Core MVC
-
-\- C#
-
-\- Entity Framework Core
-
-\- SQL Server LocalDB
-
-\- Razor Views
-
-\- Data Annotations
-
-
-
-\### Project structure
-
-
-
-```text
-
-GymManagement/
-
-│
-
-├── Controllers/
-
-│   ├── MembersController.cs
-
-│   ├── MembershipsController.cs
-
-│   ├── TrainersController.cs
-
-│   ├── FitnessClassesController.cs
-
-│   └── BookingsController.cs
-
-│
-
-├── Data/
-
-│   └── GymContext.cs
-
-│
-
-├── Models/
-
-│   ├── Member.cs
-
-│   ├── Membership.cs
-
-│   ├── Trainer.cs
-
-│   ├── FitnessClass.cs
-
-│   └── Booking.cs
-
-│
-
-├── ViewModels/
-
-├── Views/
-
-├── wwwroot/
-
-├── appsettings.json
-
-└── Program.cs
-
-```
-
-
-
-\### Database models
-
-
-
-The application uses five main entities:
-
-
-
-| Model | Purpose |
-
+| Model | Description |
 |---|---|
-
-| Member | Stores gym member information. |
-
+| Member | Stores member information, including name, age, email, and membership. |
 | Membership | Stores membership tiers and prices. |
-
 | Trainer | Stores trainer information. |
-
 | FitnessClass | Stores available fitness classes. |
+| Booking | Stores class bookings made by members. |
 
-| Booking | Connects members with fitness classes. |
+### Entity Framework Core
 
-
-
-\### Entity Framework Core
-
-
+Entity Framework Core is used to communicate with SQL Server.
 
 The `GymContext` class inherits from `DbContext` and provides access to the database tables.
 
-
-
 Example:
 
-
-
 ```csharp
-
 public class GymContext : DbContext
-
 {
+    public GymContext(DbContextOptions<GymContext> options)
+        : base(options)
+    {
+    }
 
-&#x20;   public GymContext(DbContextOptions<GymContext> options)
-
-&#x20;       : base(options)
-
-&#x20;   {
-
-&#x20;   }
-
-
-
-&#x20;   public DbSet<Member> Members { get; set; }
-
-&#x20;   public DbSet<Membership> Memberships { get; set; }
-
-&#x20;   public DbSet<Trainer> Trainers { get; set; }
-
-&#x20;   public DbSet<FitnessClass> FitnessClasses { get; set; }
-
-&#x20;   public DbSet<Booking> Bookings { get; set; }
-
+    public DbSet<Member> Members { get; set; }
+    public DbSet<Membership> Memberships { get; set; }
+    public DbSet<Trainer> Trainers { get; set; }
+    public DbSet<FitnessClass> FitnessClasses { get; set; }
+    public DbSet<Booking> Bookings { get; set; }
 }
-
 ```
 
+### Data Validation
 
-
-\### Data validation
-
-
-
-Data annotations are used to validate user input.
-
-
+Data annotations are used to validate information entered by users.
 
 Example:
 
-
-
 ```csharp
-
-\[Required]
-
+[Required]
 public string FirstName { get; set; }
 
-
-
-\[Range(18, 100)]
-
+[Range(18, 100)]
 public int Age { get; set; }
 
-
-
-\[Required]
-
-\[EmailAddress]
-
+[Required]
+[EmailAddress]
 public string Email { get; set; }
-
 ```
 
+These attributes ensure that required fields are provided, ages are within the allowed range, and email addresses follow a valid format.
 
+### CRUD Operations
 
-\### CRUD operations
+MVC controllers implement the four main database operations:
 
+- **Create:** Add new records.
+- **Read:** Display records and details.
+- **Update:** Modify existing records.
+- **Delete:** Remove records.
 
-
-The MVC controllers implement CRUD functionality:
-
-
-
-\- \*\*Create:\*\* Add new records.
-
-\- \*\*Read:\*\* Display records and their details.
-
-\- \*\*Update:\*\* Modify existing records.
-
-\- \*\*Delete:\*\* Remove records.
-
-
-
-For example, the MembersController retrieves members and their membership information:
-
-
+Example of retrieving members with their membership information:
 
 ```csharp
-
-var members = await \_context.Members
-
-&#x20;   .Include(m => m.Membership)
-
-&#x20;   .ToListAsync();
-
-
+var members = await _context.Members
+    .Include(m => m.Membership)
+    .ToListAsync();
 
 return View(members);
-
 ```
 
+The `Include()` method loads related membership information together with each member.
 
-
-The `Include()` method loads the related membership information.
-
-
-
-\### Membership tiers
-
-
+### Membership Plans
 
 Three membership tiers are included:
 
-
-
-| Tier | Price |
-
+| Membership | Price |
 |---|---:|
-
 | Bronze | $25 |
-
 | Silver | $40 |
-
 | Gold | $60 |
 
+---
 
+# 3. Module 2 - ASP.NET Core Web API
 
-\---
+## Objective
 
+The second module introduces a separate project called `GymManagementAPI`.
 
+The API allows external applications to communicate with the gym database through HTTP requests.
 
-\# 2. ASP.NET Core Web API
+### API Endpoints
 
+The MembersController provides the following endpoints:
 
-
-\## Objective
-
-
-
-The second module creates a separate Web API project called `GymManagementAPI`.
-
-
-
-The API allows other applications to interact with the gym database through HTTP requests.
-
-
-
-\### Technologies
-
-\- ASP.NET Core Web API
-
-\- Entity Framework Core
-
-\- SQL Server
-
-\- JSON
-
-\- REST architecture
-
-
-
-\### Project structure
-
-
-
-```text
-
-GymManagementAPI/
-
-│
-
-├── Controllers/
-
-│   └── MembersController.cs
-
-│
-
-├── Data/
-
-│   └── GymContext.cs
-
-│
-
-├── Models/
-
-├── Properties/
-
-├── appsettings.json
-
-└── Program.cs
-
-```
-
-
-
-\### API endpoints
-
-
-
-The MembersController provides the following operations:
-
-
-
-| HTTP Method | Endpoint | Purpose |
-
+| HTTP Method | Endpoint | Description |
 |---|---|---|
+| GET | `/api/Members` | Retrieves all members. |
+| GET | `/api/Members/{id}` | Retrieves a member by ID. |
+| POST | `/api/Members` | Creates a new member. |
+| PUT | `/api/Members/{id}` | Updates an existing member. |
+| DELETE | `/api/Members/{id}` | Deletes a member. |
 
-| GET | `/api/Members` | Retrieve all members. |
-
-| GET | `/api/Members/{id}` | Retrieve one member. |
-
-| POST | `/api/Members` | Create a member. |
-
-| PUT | `/api/Members/{id}` | Update a member. |
-
-| DELETE | `/api/Members/{id}` | Delete a member. |
-
-
-
-\### Example: GET all members
-
-
+### Example: GET Members
 
 ```csharp
-
-\[HttpGet]
-
+[HttpGet]
 public async Task<IActionResult> GetMembers()
-
 {
+    var members = await _context.Members
+        .AsNoTracking()
+        .Include(m => m.Membership)
+        .ToListAsync();
 
-&#x20;   var members = await \_context.Members
-
-&#x20;       .AsNoTracking()
-
-&#x20;       .Include(m => m.Membership)
-
-&#x20;       .ToListAsync();
-
-
-
-&#x20;   return Ok(members);
-
+    return Ok(members);
 }
-
 ```
 
+The endpoint retrieves member records and returns them as JSON.
 
-
-The API retrieves member information and returns it as JSON.
-
-
-
-\### Example: Create a member
-
-
+### Example: POST Member
 
 ```csharp
-
-\[HttpPost]
-
+[HttpPost]
 public async Task<IActionResult> CreateMember(Member member)
-
 {
+    if (!ModelState.IsValid)
+        return BadRequest(ModelState);
 
-&#x20;   if (!ModelState.IsValid)
+    _context.Members.Add(member);
+    await _context.SaveChangesAsync();
 
-&#x20;       return BadRequest(ModelState);
-
-
-
-&#x20;   \_context.Members.Add(member);
-
-&#x20;   await \_context.SaveChangesAsync();
-
-
-
-&#x20;   return CreatedAtAction(
-
-&#x20;       nameof(GetMember),
-
-&#x20;       new { id = member.MemberId },
-
-&#x20;       member);
-
+    return CreatedAtAction(
+        nameof(GetMember),
+        new { id = member.MemberId },
+        member);
 }
-
 ```
 
+The API validates the submitted information, saves the record, and returns a successful creation response.
 
+### Database Connection
 
-The API validates the submitted information, saves the member, and returns a successful creation response.
+The MVC application and API use the same database structure.
 
+This allows both applications to access and manage the same gym information.
 
+---
 
-The API uses the same database as the MVC application, allowing both projects to work with the same gym records.
+# 4. Module 3 - C# Console Application
 
+## Objective
 
+The third module introduces a separate console application called `GymManagementClient`.
 
-\---
+The console application demonstrates how another C# application can communicate with the Web API.
 
+### Technologies
 
+- C#
+- HttpClient
+- JSON
+- ASP.NET Core Web API
 
-\# 3. C# Console Application
+### How It Works
 
+The console application sends HTTP requests to the API instead of accessing the database directly.
 
-
-\## Objective
-
-
-
-The third module creates a separate console application called `GymManagementClient`.
-
-
-
-This application demonstrates how a C# application can communicate with the Web API without directly accessing the database.
-
-
-
-\### Technologies
-
-\- C#
-
-\- .NET
-
-\- HttpClient
-
-\- JSON serialization
-
-\- ASP.NET Core Web API
-
-
-
-\### Project structure
-
-
-
-```text
-
-GymManagementClient/
-
-│
-
-├── Program.cs
-
-├── Models/
-
-└── Services/
-
-```
-
-
-
-\### How it works
-
-
-
-The console application sends HTTP requests to the API.
-
-
-
-For example, the `HttpClient` class is used to retrieve member information.
-
-
+Example:
 
 ```csharp
-
 using HttpClient client = new HttpClient();
 
-
-
 var response = await client.GetAsync(
-
-&#x20;   "https://localhost:7201/api/Members");
-
-
+    "https://localhost:7201/api/Members");
 
 if (response.IsSuccessStatusCode)
-
 {
+    var json = await response.Content.ReadAsStringAsync();
 
-&#x20;   var json = await response.Content.ReadAsStringAsync();
-
-
-
-&#x20;   Console.WriteLine(json);
-
+    Console.WriteLine(json);
 }
-
 ```
 
+The `HttpClient` class sends the request, receives the API response, and reads the returned JSON data.
 
+### Application Responsibilities
 
-The application can perform member operations through the API.
+- MVC application: Provides the web interface.
+- Web API: Handles HTTP requests and database operations.
+- Console application: Communicates with the API as an external client.
 
+This separation demonstrates how different applications can interact through a REST API.
 
+---
 
-\### Why this module is important
+# 5. Module 4 - Automated Testing
 
+## Objective
 
+The fourth module introduces automated testing using MSTest.
 
-It demonstrates separation of responsibilities:
+The tests verify application behavior, input validation, and CRUD operations.
 
+### Technologies
 
+- MSTest
+- Microsoft.NET.Test.Sdk
+- C#
+- Entity Framework Core
 
-\- The MVC application handles the web interface.
+### Tests Implemented
 
-\- The API handles HTTP requests and database operations.
+The test project includes tests for:
 
-\- The console application acts as an API client.
+1. Valid member information.
+2. Invalid email addresses.
+3. Invalid ages.
+4. Missing member records.
+5. Create, read, update, and delete operations.
+6. Console client API interaction.
 
-
-
-The console application does not need direct database access.
-
-
-
-\---
-
-
-
-\# 4. Automated Testing with MSTest
-
-
-
-\## Objective
-
-
-
-The fourth module introduces automated testing to verify that the application behaves correctly and handles invalid input.
-
-
-
-\### Technologies
-
-\- MSTest
-
-\- Microsoft.NET.Test.Sdk
-
-\- C#
-
-\- Entity Framework Core
-
-
-
-\### Project structure
-
-
-
-```text
-
-GymManagement.Tests/
-
-│
-
-├── MembersControllerTests.cs
-
-├── ValidationTests.cs
-
-├── ApiTests.cs
-
-└── GymManagement.Tests.csproj
-
-```
-
-
-
-\### Tests implemented
-
-
-
-The test project covers:
-
-
-
-1\. Valid member input.
-
-2\. Invalid email addresses.
-
-3\. Invalid ages.
-
-4\. Missing member records.
-
-5\. Create, read, update, and delete operations.
-
-6\. Console client API interaction.
-
-
-
-\### Example: Age validation test
-
-
+### Example: Age Validation Test
 
 ```csharp
-
-\[TestMethod]
-
-\[DataRow(17)]
-
-\[DataRow(101)]
-
-\[DataRow(0)]
-
-public void InvalidAge\_ShouldFailValidation(int age)
-
+[TestMethod]
+[DataRow(17)]
+[DataRow(101)]
+[DataRow(0)]
+public void InvalidAge_ShouldFailValidation(int age)
 {
+    var member = new Member
+    {
+        FirstName = "Test",
+        LastName = "User",
+        Age = age,
+        Email = "test@example.com",
+        MembershipId = 1
+    };
 
-&#x20;   var member = new Member
+    var results = new List<ValidationResult>();
+    var context = new ValidationContext(member);
 
-&#x20;   {
+    bool isValid = Validator.TryValidateObject(
+        member,
+        context,
+        results,
+        true);
 
-&#x20;       FirstName = "Test",
-
-&#x20;       LastName = "User",
-
-&#x20;       Age = age,
-
-&#x20;       Email = "test@example.com",
-
-&#x20;       MembershipId = 1
-
-&#x20;   };
-
-
-
-&#x20;   var results = new List<ValidationResult>();
-
-&#x20;   var context = new ValidationContext(member);
-
-
-
-&#x20;   bool isValid = Validator.TryValidateObject(
-
-&#x20;       member,
-
-&#x20;       context,
-
-&#x20;       results,
-
-&#x20;       true);
-
-
-
-&#x20;   Assert.IsFalse(isValid);
-
+    Assert.IsFalse(isValid);
 }
-
 ```
 
+This test verifies that ages outside the permitted range fail validation.
 
+### Running the Tests
 
-The test verifies that ages outside the allowed range fail validation.
-
-
-
-\### Running the tests
-
-
-
-From the solution directory:
-
-
+Execute the following command from the solution directory:
 
 ```bash
-
 dotnet test GymManagement.Tests
-
 ```
 
+MSTest executes the test cases and reports whether they pass or fail.
 
+---
 
-The test results indicate whether the tested functionality passes or fails.
+# 6. Module 5 - SQL Server Reporting Services
 
+## Objective
 
+The fifth module introduces reporting using SQL Server Reporting Services (SSRS).
 
-\---
+The reports provide summaries of gym members, memberships, and bookings.
 
-
-
-\# 5. SQL Server Reporting Services (SSRS)
-
-
-
-\## Objective
-
-
-
-The fifth module introduces reporting using SQL Server Reporting Services.
-
-
-
-The reports provide summaries of gym membership information and bookings.
-
-
-
-\### Reports developed
-
-
+### Reports Developed
 
 | Report | Description |
-
 |---|---|
+| 01_GymMembersTable | Displays gym member records. |
+| 02_GymBookingsMatrix | Summarizes gym bookings using a matrix. |
+| 03_GymSalesByTier | Summarizes membership values by tier. |
+| 04_MembersByTier | Groups members by membership tier. |
+| 05_GymMembershipDrilldown | Provides expandable membership details. |
+| GymMembershipSummary | Combines membership information, totals, and a chart. |
 
-| 01\_GymMembersTable | Displays gym member records. |
-
-| 02\_GymBookingsMatrix | Summarizes bookings in a matrix. |
-
-| 03\_GymSalesByTier | Summarizes membership values by tier. |
-
-| 04\_MembersByTier | Groups members by membership tier. |
-
-| 05\_GymMembershipDrilldown | Provides expandable membership details. |
-
-| GymMembershipSummary | Combines membership summaries, totals, and a chart. |
-
-
-
-\### Combined report features
-
-
+### Combined Report Features
 
 The `GymMembershipSummary.rdl` report includes:
 
+- Membership tier parameter.
+- All, Bronze, Silver, and Gold filtering.
+- Grouped member information.
+- Membership value subtotals.
+- Grand total.
+- Chart showing membership values by tier.
+- Report title, date, and page numbers.
 
+### Example SQL Query
 
-\- Membership tier parameter.
-
-\- All, Bronze, Silver, and Gold filtering.
-
-\- Grouped member information.
-
-\- Membership value subtotals.
-
-\- Grand total.
-
-\- Chart showing membership values by tier.
-
-\- Report title, date, and page numbers.
-
-
-
-\### Example SQL query
-
-
-
-The following query retrieves member information together with membership details:
-
-
+The following query joins the Members and Memberships tables:
 
 ```sql
-
 SELECT
-
-&#x20;   Members.MemberId,
-
-&#x20;   Members.FirstName,
-
-&#x20;   Members.LastName,
-
-&#x20;   Members.Email,
-
-&#x20;   Memberships.Tier,
-
-&#x20;   Memberships.Price
-
+    Members.MemberId,
+    Members.FirstName,
+    Members.LastName,
+    Members.Email,
+    Memberships.Tier,
+    Memberships.Price
 FROM Members
-
 INNER JOIN Memberships
-
-&#x20;   ON Members.MembershipId = Memberships.MembershipId;
-
+    ON Members.MembershipId = Memberships.MembershipId;
 ```
 
+The query retrieves member information together with the corresponding membership tier and price.
 
+**Note:** Membership value represents the price of assigned membership plans, not confirmed payments collected.
 
-The query joins the Members and Memberships tables using `MembershipId`.
+---
 
+# 7. Technologies Used
 
+| Technology | Purpose |
+|---|---|
+| C# | Main programming language |
+| ASP.NET Core MVC | Web application |
+| Entity Framework Core | Database access |
+| SQL Server | Relational database |
+| ASP.NET Core Web API | REST API |
+| HttpClient | API communication |
+| MSTest | Automated testing |
+| SSRS | Reporting |
+| Docker | Application containerization |
+| Azure SQL | Cloud database |
 
-\*\*Note:\*\* Membership price totals represent the value of assigned membership plans, not confirmed payments collected.
+---
 
+# 8. Project Structure
 
+The solution is organized into separate projects:
 
-\---
+```text
+GymMembershipManagementSystem/
+│
+├── GymManagement/
+│   ├── Controllers/
+│   ├── Data/
+│   ├── Models/
+│   ├── ViewModels/
+│   ├── Views/
+│   └── Program.cs
+│
+├── GymManagementAPI/
+│   ├── Controllers/
+│   ├── Data/
+│   ├── Models/
+│   └── Program.cs
+│
+├── GymManagementClient/
+│   ├── Models/
+│   └── Program.cs
+│
+├── GymManagement.Tests/
+│   ├── MembersControllerTests.cs
+│   └── ValidationTests.cs
+│
+├── Reports/
+│   ├── 01_GymMembersTable.rdl
+│   ├── 02_GymBookingsMatrix.rdl
+│   ├── 03_GymSalesByTier.rdl
+│   ├── 04_MembersByTier.rdl
+│   ├── 05_GymMembershipDrilldown.rdl
+│   └── GymMembershipSummary.rdl
+│
+├── Dockerfile.linux
+├── .dockerignore
+├── .gitignore
+├── README.md
+└── GymManagement.sln
+```
 
+*Note: The Reports folder and solution filename should match the actual repository structure.*
 
+---
 
-\# Application Setup
+# 9. Installation and Setup
 
-
-
-\## Requirements
-
-
+## Requirements
 
 Install the following tools:
 
+- Visual Studio
+- .NET 10 SDK
+- SQL Server LocalDB
+- SQL Server Reporting Services tools
+- Git
 
-
-\- Visual Studio
-
-\- .NET 10 SDK
-
-\- SQL Server LocalDB
-
-\- SQL Server Reporting Services tools
-
-\- Git
-
-
-
-\## 1. Clone the repository
-
-
+## Step 1: Clone the Repository
 
 ```bash
-
-git clone https://github.com/andres-sr96/GymMembershipManagementSystem.git
-
+git clone YOUR_REPOSITORY_URL
 ```
-
-
 
 Open the solution in Visual Studio.
 
+## Step 2: Configure the Database
 
-
-\## 2. Configure the database
-
-
-
-Update the connection string in the appropriate configuration file.
-
-
+Configure the database connection strings in the MVC and API projects.
 
 Example LocalDB connection string:
 
-
-
-```json
-
-{
-
-&#x20; "ConnectionStrings": {
-
-&#x20;   "GymDatabase": "Server=(localdb)\\\\MSSQLLocalDB;Database=GymManagementDB;Trusted\_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True"
-
-&#x20; }
-
-}
-
+```text
+Server=(localdb)\MSSQLLocalDB;
+Database=GymManagementDB;
+Trusted_Connection=True;
+MultipleActiveResultSets=true;
+TrustServerCertificate=True
 ```
 
+The MVC project uses `GymDatabase` as its connection string name, while the API uses `DefaultConnection`.
 
+Do not commit production credentials or passwords to the repository.
 
-The API has its own connection string configuration under `DefaultConnection`.
-
-
-
-Do not commit passwords, production connection strings, or other secrets to GitHub.
-
-
-
-\## 3. Apply database migrations
-
-
+## Step 3: Apply Database Migrations
 
 Run:
 
-
-
 ```bash
-
 dotnet ef database update --project GymManagement
-
 ```
 
+This creates or updates the database using Entity Framework Core migrations.
 
-
-This creates or updates the database using the Entity Framework migrations.
-
-
-
-\## 4. Run the MVC application
-
-
+## Step 4: Run the MVC Application
 
 ```bash
-
 dotnet run --project GymManagement
-
 ```
 
-
-
-\## 5. Run the API
-
-
+## Step 5: Run the API
 
 ```bash
-
 dotnet run --project GymManagementAPI
-
 ```
-
-
 
 Use the API's configured local address to test its endpoints.
 
-
-
-\## 6. Run the console application
-
-
+## Step 6: Run the Console Client
 
 ```bash
-
 dotnet run --project GymManagementClient
-
 ```
 
+Make sure the API is running before starting the console client.
 
-
-Make sure the API is running before using the console client.
-
-
-
-\## 7. Run automated tests
-
-
+## Step 7: Run Automated Tests
 
 ```bash
-
 dotnet test GymManagement.Tests
-
 ```
 
+---
 
-
-\---
-
-
-
-\# Database Information
-
-
+# 10. Database Information
 
 The system uses SQL Server and Entity Framework Core.
 
+The main database tables are:
 
-
-The main tables are:
-
-
-
-\- Members
-
-\- Memberships
-
-\- Trainers
-
-\- FitnessClasses
-
-\- Bookings
-
-
+- Members
+- Memberships
+- Trainers
+- FitnessClasses
+- Bookings
 
 The MVC application and API share the same database structure.
 
+The project uses SQL Server LocalDB during local development and Azure SQL for cloud deployment.
 
+---
 
-\---
+# Conclusion
 
+The Gym Membership Management System demonstrates the development of a multi-project application using ASP.NET Core and SQL Server.
 
+The five modules progressively cover:
 
-\# Technologies Summary
+1. Web application and database development.
+2. REST API development.
+3. Communication between applications.
+4. Automated software testing.
+5. Business reporting using SSRS.
 
-
-
-| Technology | Purpose |
-
-|---|---|
-
-| C# | Main programming language |
-
-| ASP.NET Core MVC | Web application |
-
-| Entity Framework Core | Database access |
-
-| SQL Server | Relational database |
-
-| ASP.NET Core Web API | REST API |
-
-| HttpClient | API communication |
-
-| MSTest | Automated testing |
-
-| SSRS | Reporting |
-
-| Docker | Application containerization |
-
-| Azure SQL | Cloud database |
-
-
-
-\---
-
-
-
-\# Final Notes
-
-
-
-This project demonstrates the development of a multi-project gym management solution.
-
-
-
-The five modules progressively introduce:
-
-
-
-1\. Web application and database development.
-
-2\. REST API development.
-
-3\. Communication between applications.
-
-4\. Automated software testing.
-
-5\. Business reporting.
-
-
-
-The result is a system that manages gym information through a web interface, exposes data through an API, supports external clients, includes automated tests, and provides business reports.
-
+The completed solution provides a centralized way to manage gym information through a web application, API, console client, automated tests, and reporting tools.
