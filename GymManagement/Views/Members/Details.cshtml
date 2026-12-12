@@ -1,0 +1,22 @@
+﻿@model GymManagement.Models.Member
+
+<h1>Member Details</h1>
+
+<dl class="row">
+    <dt class="col-sm-2">First Name</dt>
+    <dd class="col-sm-10">@Model.FirstName</dd>
+
+    <dt class="col-sm-2">Last Name</dt>
+    <dd class="col-sm-10">@Model.LastName</dd>
+
+    <dt class="col-sm-2">Age</dt>
+    <dd class="col-sm-10">@Model.Age</dd>
+
+    <dt class="col-sm-2">Email</dt>
+    <dd class="col-sm-10">@Model.Email</dd>
+
+    <dt class="col-sm-2">Membership</dt>
+    <dd class="col-sm-10">@Model.Membership?.Tier</dd>
+</dl>
+
+<a asp-action="Index">Back to Members</a>

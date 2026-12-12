@@ -1,0 +1,101 @@
+﻿@model IEnumerable<GymManagement.Models.Trainer>
+<partial name="_PageHeader" model='"Trainer Management"' />
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Add Trainer</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Specialization</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var trainer in Model)
+        {
+            <tr>
+                <td>@trainer.FirstName</td>
+                <td>@trainer.LastName</td>
+                <td>@trainer.Specialization</td>
+                <td>
+                    <button type="button"
+                            class="btn btn-sm btn-warning"
+                            onclick="document.getElementById('edit-@trainer.TrainerId').hidden = false">
+                        Edit
+                    </button>
+
+                    <form asp-action="Delete"
+                          method="post"
+                          style="display:inline"
+                          onsubmit="return confirm('Delete this trainer?');">
+                        <input type="hidden"
+                               name="id"
+                               value="@trainer.TrainerId" />
+                        <button type="submit"
+                                class="btn btn-sm btn-danger">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+
+            <tr id="edit-@trainer.TrainerId" hidden>
+                <td colspan="4">
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden"
+                               name="TrainerId"
+                               value="@trainer.TrainerId" />
+
+                        <div class="mb-2">
+                            <label>First Name</label>
+                            <input name="FirstName"
+                                   value="@trainer.FirstName"
+                                   class="form-control"
+                                   required
+                                   maxlength="50" />
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Last Name</label>
+                            <input name="LastName"
+                                   value="@trainer.LastName"
+                                   class="form-control"
+                                   required
+                                   maxlength="50" />
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Specialization</label>
+                            <input name="Specialization"
+                                   value="@trainer.Specialization"
+                                   class="form-control"
+                                   required
+                                   maxlength="50" />
+                        </div>
+
+                        <button type="submit" class="btn btn-success">
+                            Save Changes
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                onclick="document.getElementById('edit-@trainer.TrainerId').hidden = true">
+                            Cancel
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,132 @@
+﻿@model IEnumerable<GymManagement.Models.FitnessClass>
+<partial name="_PageHeader" model='"Fitness Management"' />
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Add Fitness Class</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Class Name</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Capacity</th>
+            <th>Trainer</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var fitnessClass in Model)
+        {
+            <tr>
+                <td>@fitnessClass.ClassName</td>
+                <td>@fitnessClass.Date</td>
+                <td>@fitnessClass.Time</td>
+                <td>@fitnessClass.Capacity</td>
+                <td>
+                    @fitnessClass.Trainer.FirstName
+                    @fitnessClass.Trainer.LastName
+                </td>
+                <td>
+                    <button type="button"
+                            class="btn btn-sm btn-warning"
+                            onclick="document.getElementById('edit-@fitnessClass.FitnessClassId').hidden = false">
+                        Edit
+                    </button>
+
+                    <form asp-action="Delete"
+                          method="post"
+                          style="display:inline"
+                          onsubmit="return confirm('Delete this class?');">
+                        <input type="hidden"
+                               name="id"
+                               value="@fitnessClass.FitnessClassId" />
+
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+
+            <tr id="edit-@fitnessClass.FitnessClassId" hidden>
+                <td colspan="6">
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden"
+                               name="FitnessClassId"
+                               value="@fitnessClass.FitnessClassId" />
+
+                        <div class="mb-2">
+                            <label>Class Name</label>
+                            <input name="ClassName"
+                                   value="@fitnessClass.ClassName"
+                                   class="form-control"
+                                   required
+                                   maxlength="50" />
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Date</label>
+                            <input type="date"
+                                   name="Date"
+                                   value="@fitnessClass.Date.ToString("yyyy-MM-dd")"
+                                   class="form-control"
+                                   required />
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Time</label>
+                            <input type="time"
+                                   name="Time"
+                                   value="@fitnessClass.Time.ToString("HH:mm")"
+                                   class="form-control"
+                                   required />
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Capacity</label>
+                            <input type="number"
+                                   name="Capacity"
+                                   value="@fitnessClass.Capacity"
+                                   min="1"
+                                   max="30"
+                                   class="form-control"
+                                   required />
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Trainer</label>
+                            <select name="TrainerId" class="form-select" required>
+                                @foreach (var trainer in ViewBag.Trainers)
+                                {
+                                    <option value="@trainer.TrainerId"
+                                            selected="@(trainer.TrainerId == fitnessClass.TrainerId)">
+                                        @trainer.FirstName @trainer.LastName
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-success">
+                            Save Changes
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                onclick="document.getElementById('edit-@fitnessClass.FitnessClassId').hidden = true">
+                            Cancel
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

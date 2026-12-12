@@ -1,0 +1,17 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build files
+**/bin/
+**/obj/
+**/TestResults/
+
+# Secrets and environment files
+gymmanagement.env
+appsettings.Development.json
+secrets.json
+
+# User-specific files
+*.log

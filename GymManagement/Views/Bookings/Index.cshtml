@@ -1,0 +1,41 @@
+﻿@model IEnumerable<GymManagement.Models.Booking>
+<partial name="_PageHeader" model='"Bookings Management"' />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Add Booking</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Member</th>
+            <th>Fitness Class</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var booking in Model)
+        {
+            <tr>
+                <td>
+                    @booking.Member.FirstName @booking.Member.LastName
+                </td>
+                <td>@booking.FitnessClass.ClassName</td>
+                <td>@booking.FitnessClass.Date</td>
+                <td>@booking.FitnessClass.Time</td>
+                <td>
+                    <form asp-action="Delete" method="post"
+                          onsubmit="return confirm('Delete this booking?');">
+                        <input type="hidden" name="id"
+                               value="@booking.BookingId" />
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

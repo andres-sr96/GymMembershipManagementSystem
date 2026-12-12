@@ -1,0 +1,21 @@
+﻿@model GymManagement.ViewModels.MemberViewModel
+
+<h1>Member Summary</h1>
+
+<div class="card p-3">
+    <h4>@Model.Member.FirstName @Model.Member.LastName</h4>
+
+    <p><strong>Age:</strong> @Model.Member.Age</p>
+
+    <p><strong>Email:</strong> @Model.Member.Email</p>
+
+    <hr />
+
+    <h5>Membership Information</h5>
+
+    <p><strong>Plan:</strong> @Model.MembershipTier</p>
+
+    <p><strong>Monthly Price:</strong> @Model.MembershipPrice.ToString("C")</p>
+</div>
+
+<a asp-action="Index" class="btn btn-secondary mt-3">Back</a>

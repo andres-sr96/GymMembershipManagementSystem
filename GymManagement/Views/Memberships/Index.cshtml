@@ -1,0 +1,20 @@
+﻿@model IEnumerable<GymManagement.Models.Membership>
+<partial name="_PageHeader" model='"Membership Plans"' />
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Tier</th>
+            <th>Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var membership in Model)
+        {
+            <tr>
+                <td>@membership.Tier</td>
+                <td>@membership.Price.ToString("C")</td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,33 @@
+# Gym Membership Management System
+# Linux Dockerfile - .NET 10 MVC
+
+# Stage 1 - Restore, build and publish
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+
+WORKDIR /src
+
+# Copy MVC project file
+COPY GymManagement/GymManagement.csproj GymManagement/
+
+# Restore dependencies
+RUN dotnet restore GymManagement/GymManagement.csproj
+
+# Copy remaining source files
+COPY . .
+
+# Publish application
+RUN dotnet publish GymManagement/GymManagement.csproj -c Release -o /app --no-restore
+
+# Stage 2 - Runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+
+WORKDIR /app
+
+COPY --from=build /app .
+
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_HTTP_PORTS=8080
+
+EXPOSE 8080
+
+ENTRYPOINT ["dotnet", "GymManagement.dll"]

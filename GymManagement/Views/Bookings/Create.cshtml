@@ -1,0 +1,33 @@
+﻿@model GymManagement.Models.Booking
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<h1>Add Booking</h1>
+
+<form asp-action="Create" method="post">
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="MemberId">Member</label>
+        <select asp-for="MemberId"
+                class="form-select"
+                asp-items="@(new SelectList(ViewBag.Members, "MemberId", "FirstName"))">
+            <option value="">Select a member</option>
+        </select>
+        <span asp-validation-for="MemberId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="FitnessClassId">Fitness Class</label>
+        <select asp-for="FitnessClassId"
+                class="form-select"
+                asp-items="@(new SelectList(ViewBag.FitnessClasses, "FitnessClassId", "ClassName"))">
+            <option value="">Select a fitness class</option>
+        </select>
+        <span asp-validation-for="FitnessClassId" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Booking</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+
+</form>

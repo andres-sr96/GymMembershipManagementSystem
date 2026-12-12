@@ -1,0 +1,46 @@
+﻿@model GymManagement.Models.FitnessClass
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<h1>Add Fitness Class</h1>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="ClassName">Class Name</label>
+        <input asp-for="ClassName" class="form-control" />
+        <span asp-validation-for="ClassName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Date">Date</label>
+        <input asp-for="Date" type="date" class="form-control" />
+        <span asp-validation-for="Date" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Time">Time</label>
+        <input asp-for="Time" type="time" class="form-control" />
+        <span asp-validation-for="Time" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Capacity">Capacity</label>
+        <input asp-for="Capacity" type="number"
+               min="1" max="30" class="form-control" />
+        <span asp-validation-for="Capacity" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TrainerId">Trainer</label>
+        <select asp-for="TrainerId"
+                class="form-select"
+                asp-items="@(new SelectList(ViewBag.Trainers, "TrainerId", "FirstName"))">
+            <option value="">Select a trainer</option>
+        </select>
+        <span asp-validation-for="TrainerId" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

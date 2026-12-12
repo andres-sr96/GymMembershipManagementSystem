@@ -1,0 +1,105 @@
+﻿@model IEnumerable<GymManagement.Models.Member>
+<partial name="_PageHeader" model='"Members Management"' />
+
+@{
+    ViewData["Title"] = "Members";
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Add New Member</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Age</th>
+            <th>Email</th>
+            <th>Membership</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var member in Model)
+        {
+            <tr>
+                <td>@member.FirstName</td>
+                <td>@member.LastName</td>
+                <td>@member.Age</td>
+                <td>@member.Email</td>
+                <td>@member.Membership?.Tier</td>
+                <td>
+                    <a asp-action="Summary"
+                       asp-route-id="@member.MemberId"
+                       class="btn btn-sm btn-info">
+                        Summary
+                    </a>
+                    <button type="button"
+                            class="btn btn-sm btn-primary"
+                            onclick="document.getElementById('edit-@member.MemberId').hidden = false">
+                        Edit
+                    </button>
+
+                    <form asp-action="Delete" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this member?');">
+                        <input type="hidden" name="id" value="@member.MemberId" />
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+
+            <tr id="edit-@member.MemberId" hidden>
+                <td colspan="6">
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" name="MemberId" value="@member.MemberId" />
+
+                        <div class="mb-2">
+                            <label>First Name</label>
+                            <input name="FirstName" value="@member.FirstName" class="form-control" required />
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Last Name</label>
+                            <input name="LastName" value="@member.LastName" class="form-control" required />
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Age</label>
+                            <input name="Age" type="number" value="@member.Age"
+                                   class="form-control" min="18" max="100" required />
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Email</label>
+                            <input name="Email" type="email" value="@member.Email"
+                                   class="form-control" required />
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Membership</label>
+                            <select name="MembershipId" class="form-select" required>
+                                @foreach (var plan in ViewBag.Memberships)
+                                {
+                                    if (plan.MembershipId == member.MembershipId)
+                                    {
+                                        <option value="@plan.MembershipId" selected>@plan.Tier</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@plan.MembershipId">@plan.Tier</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success">Save Changes</button>
+                        <button type="button" class="btn btn-secondary"
+                                onclick="document.getElementById('edit-@member.MemberId').hidden = true">
+                            Cancel
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

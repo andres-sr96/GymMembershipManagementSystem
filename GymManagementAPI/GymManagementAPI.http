@@ -1,0 +1,68 @@
+@GymManagementAPI_HostAddress = https://localhost:7201
+
+### 1. PUBLIC - GET ALL MEMBERS (should return 200)
+GET {{GymManagementAPI_HostAddress}}/api/Members
+
+###
+
+### 2. PUBLIC - GET MEMBER BY ID (should return 200 if member exists)
+GET {{GymManagementAPI_HostAddress}}/api/Members/5
+
+###
+
+### 3. SECURITY - CREATE WITHOUT LOGIN (should return 401)
+POST {{GymManagementAPI_HostAddress}}/api/Members
+Content-Type: application/json
+
+{
+  "firstName": "TestingName",
+  "lastName": "TestingLastName",
+  "age": 25,
+  "email": "testing@testing.com",
+  "membershipId": 1
+}
+
+###
+
+### 4. SECURITY - STAFF LOGIN (should return 200)
+POST {{GymManagementAPI_HostAddress}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Password"
+}
+
+###
+
+### 5. STAFF - CREATE MEMBER (should succeed after login)
+POST {{GymManagementAPI_HostAddress}}/api/Members
+Content-Type: application/json
+
+{
+  "firstName": "StaffTest",
+  "lastName": "Authorized",
+  "age": 25,
+  "email": "stafftest@example.com",
+  "membershipId": 1
+}
+
+###
+
+### 6. STAFF - UPDATE MEMBER (should succeed after login)
+PUT {{GymManagementAPI_HostAddress}}/api/Members/5
+Content-Type: application/json
+
+{
+  "memberId": 5,
+  "firstName": "Andres",
+  "lastName": "Sanchez",
+  "age": 26,
+  "email": "updated@example.com",
+  "membershipId": 1
+}
+
+###
+
+### 7. SECURITY - DELETE WITHOUT LOGIN (should return 401)
+DELETE {{GymManagementAPI_HostAddress}}/api/Members/1

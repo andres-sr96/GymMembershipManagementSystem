@@ -1,0 +1,23 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="DebugLocal" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Project Path="GymManagement/GymManagement.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
+  <Project Path="GymManagementAPI/GymManagementAPI.csproj" Id="9ec4b0f4-8df9-44a2-9fc5-e3b6e3376f37">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
+  <Project Path="GymManagementClient/GymManagementClient.csproj" Id="6f916b6a-a2d5-447e-b302-15ca436d3ab6">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
+  <Project Path="GymManagementReports/GymManagementReports.rptproj">
+    <Deploy Solution="Debug|*" />
+    <Deploy Solution="Release|*" />
+  </Project>
+  <Project Path="GymManagementTests/GymManagementTests.csproj" Id="76193c88-bfce-4fd4-948a-f4e7c68061d3">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
+</Solution>
